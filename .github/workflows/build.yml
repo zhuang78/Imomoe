@@ -18,9 +18,11 @@ jobs:
         java-version: '17'
         distribution: 'temurin'
 
-    # 🔽 这就是你刚才缺少的关键步骤：安装 Android SDK
+     platform-tools
     - name: Setup Android SDK
-      uses: android-actions/setup-android@v3
+      uses: android-actions/setup-android@v4
+      with:
+        packages: 'platform-tools'
 
     - name: Prepare Missing Configs
       run: |
