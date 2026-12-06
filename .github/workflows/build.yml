@@ -18,6 +18,10 @@ jobs:
         java-version: '17'
         distribution: 'temurin'
 
+    # 🔽 这就是你刚才缺少的关键步骤：安装 Android SDK
+    - name: Setup Android SDK
+      uses: android-actions/setup-android@v3
+
     - name: Prepare Missing Configs
       run: |
         cat > secret.gradle <<EOF
