@@ -1,55 +1,29 @@
-name: Build Imomoe APK
-
-on:
-  push:
-    branches: [ master ]
-  workflow_dispatch:
-
+name: Build APK
+on: [push, workflow_dispatch]
 jobs:
   build:
     runs-on: ubuntu-latest
     steps:
-    - name: Checkout Repository
-      uses: actions/checkout@v4
-
-    - name: Set up JDK 17
-      uses: actions/setup-java@v4
-      with:
-        java-version: '17'
-        distribution: 'temurin'
-
-     platform-tools
-    - name: Setup Android SDK
-      uses: android-actions/setup-android@v4
-      with:
-        packages: 'platform-tools'
-
-    - name: Prepare Missing Configs
-      run: |
-        cat > secret.gradle <<EOF
-        ext.build_versions = [
-            compile_sdk: 33,
-            build_tools: "33.0.2",
-            min_sdk: 21,
-            target_sdk: 33,
-            version_code: 1,
-            version_name: "1.0"
-        ]
-        ext.secret = [
-            buildConfigField: ["DUMMY_KEY": "DUMMY_VALUE"],
-            shieldTextList: []
-        ]
-        EOF
-        sed -i '/defaultConfig {/a \        manifestPlaceholders = [UMENG_APPKEY: "dummy", UMENG_CHANNEL_VALUE: "default"]' app/build.gradle
-
-    - name: Grant Execute Permission
-      run: chmod +x gradlew
-
-    - name: Build Debug APK
-      run: ./gradlew assembleDebug
-
-    - name: Upload APK
-      uses: actions/upload-artifact@v4
-      with:
-        name: Imomoe-Debug-APK
-        path: app/build/outputs/apk/debug/*.apk
+      - uses: actions/checkout@v4
+      - uses: actions/setup-java@v4
+        with:
+          java-version: '17'
+          distribution: 'temurin'
+      - name: Setup Android SDK
+        run: |
+          yes | sdkmanager --licenses || true
+          sdkmanager "platforms;android-33" "build-tools;33.0.2"
+      - name: Prepare Configs
+        run: |
+          echo "ext.build_versions = [compile_sdk: 33, build_tools: '33.0.2', min_sdk: 21, target_sdk: 33, version_code: 1, version_name: '1.0']" > secret.gradle
+          echo "ext.secret = [buildConfigField: ['DUMMY_KEY': 'DUMMY_VALUE'], shieldTextList: []]" >> secret.gradle
+          sed -i '/defaultConfig {/a \        manifestPlaceholders = [UMENG_APPKEY: "dummy", UMENG_CHANNEL_VALUE: "default"]' app/build.gradle
+      - name: Build
+        run: |
+          chmod +x gradlew
+          ./gradlew assembleDebug
+      - uses: actions/upload-artifact@v4
+        with:
+          name: Imomoe-APK
+          path: app/build/outputs/apk/debug
+*.apk
